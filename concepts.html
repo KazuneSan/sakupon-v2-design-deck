@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAKUPON v2 UI提案プレビュー</title>
+  <link rel="stylesheet" href="concepts.css">
+  <script src="concepts.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="プロジェクトメニュー">
+      <div class="logo"><img src="media/concept-logo.png" alt=""><strong>SAKUPON</strong></div>
+      <div class="project"><span class="project-mark">売</span><span><small>プロジェクト</small><strong>売上分析</strong></span></div>
+      <nav class="side-links">
+        <a href="#result"><i class="nav-icon" aria-hidden="true">⌘</i> SQLをつくる</a>
+        <a href="#input"><i class="nav-icon" aria-hidden="true">▤</i> 資料を追加</a>
+        <a href="#review"><i class="nav-icon" aria-hidden="true">◫</i> ナレッジ</a>
+      </nav>
+      <div class="side-bottom">
+        <a href="#theme"><i class="nav-icon" aria-hidden="true">⚙</i> 設定</a>
+        <span><span class="avatar">佐</span> 佐藤 美咲</span>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="appbar">
+        <span class="crumb"><span class="mobile-logo">SAKUPON</span> 売上分析 <span aria-hidden="true">/</span> <strong id="breadcrumb"></strong></span>
+        <div class="app-actions">
+          <details class="compact-menu"><summary>メニュー</summary><nav aria-label="プロジェクトメニュー"><a href="#result">SQLをつくる</a><a href="#input">資料を追加</a><a href="#review">ナレッジ</a></nav></details>
+          <a class="app-settings" href="#theme">表示設定</a>
+        </div>
+      </header>
+      <nav class="demo-nav" aria-label="提案プレビュー切り替え">
+        <span>UI提案プレビュー</span>
+        <div>
+          <a href="#start">初回体験</a><a href="#input">資料入力</a><a href="#result">SQL結果</a><a href="#review">定義レビュー</a><a href="#theme">全体テーマ</a>
+        </div>
+      </nav>
+      <main id="concepts">
+        <section id="start" class="concept" aria-labelledby="start-title">
+          <div class="hero">
+            <img src="media/concept-logo.png" alt="">
+            <div><h1 id="start-title">資料を渡して、SQLをつくる</h1><p>用意した売上データの定義を使って、最初の質問を試せます。</p></div>
+          </div>
+          <div class="onboard-flow">
+            <section class="surface">
+              <h2><span class="step">1</span> サンプル資料を渡す</h2>
+              <p>テーブルの構造と、売上の定義の例を使います。</p>
+              <div class="file-row"><span class="file-type">SQL</span><div><strong>orders.sql</strong><small>注文テーブルのDDL</small></div></div>
+              <div class="file-row"><span class="file-type">TXT</span><div><strong>売上の定義.txt</strong><small>返品の扱いを含む集計ルール</small></div></div>
+              <button class="button primary" type="button" id="apply-sample">サンプル資料を使う</button>
+              <p id="sample-status" class="status" aria-live="polite"></p>
+            </section>
+            <section class="surface">
+              <h2><span class="step">2</span> 質問してSQLを得る</h2>
+              <label class="label" for="sample-prompt">データについて質問する</label>
+              <input id="sample-prompt" value="先月の売上をチーム別に見たい" readonly>
+              <label class="consent-example" id="sample-clarification" hidden><input type="checkbox" id="sample-period"> 期間は11月1日〜30日で進める</label>
+              <button class="button primary" type="button" id="generate-sample" disabled>サンプルSQLをつくる</button>
+              <div id="sample-output" class="sample-output" hidden>
+                <p class="status">サンプルSQLを作成しました</p>
+                <p>注文テーブルを使用し、返品済みの注文を除きます。</p>
+                <a class="text-link" href="#result">生成SQLと根拠を見る →</a>
+              </div>
+            </section>
+          </div>
+          <p class="helper">まずは一つの依頼から。新しい集計ルールはチームで追加できます。</p>
+        </section>
+
+        <section id="input" class="concept" aria-labelledby="input-title" hidden>
+          <header class="page-title"><h1 id="input-title">資料を追加</h1><p>まず一つの質問に必要な資料を選びます。</p></header>
+          <div class="two-col">
+            <section class="surface">
+              <h2>どんな資料を使いますか？</h2>
+              <div class="choices" aria-label="資料の種類">
+                <button class="choice" type="button" data-kind="ddl" aria-pressed="true">テーブル定義（DDL）</button>
+                <button class="choice" type="button" data-kind="sql" aria-pressed="false">参考SQL</button>
+                <button class="choice" type="button" data-kind="definition" aria-pressed="false">定義書</button>
+              </div>
+              <div class="file-guide">
+                <strong id="file-title">注文テーブルの構造を一つ</strong>
+                <p id="file-description">知りたい項目が入っているテーブルの列名と型から始めます。</p>
+                <pre id="file-example">CREATE TABLE orders (
+  order_date DATE,
+  team VARCHAR,
+  amount DECIMAL(12, 2),
+  refunded BOOLEAN
+);</pre>
+              </div>
+              <button class="button primary" type="button" data-dialog="preview">入力内容を確認</button>
+            </section>
+            <aside class="surface guide">
+              <h2>送信前に確認すること</h2>
+              <dl>
+                <dt>最小限の範囲</dt><dd>一つの質問に必要な列や計算ルールを選びます。</dd>
+                <dt>除く情報</dt><dd>個人情報、認証情報、社内規程で送信できない情報を取り除きます。</dd>
+              </dl>
+              <div class="policy-links">
+                <button class="text-link" type="button" data-dialog="terms">利用規約 ↗</button>
+                <button class="text-link" type="button" data-dialog="privacy">プライバシーポリシー ↗</button>
+              </div>
+              <p class="helper">文書リンクと送信前確認の配置案</p>
+            </aside>
+          </div>
+        </section>
+
+        <section id="result" class="concept" aria-labelledby="result-title" hidden>
+          <header class="page-title"><h1 id="result-title">売上のSQL</h1><p>先月の売上をチーム別に見たい</p></header>
+          <div class="two-col result-grid">
+            <section class="surface">
+              <h2>リクエストに使った集計条件</h2>
+              <p class="helper">サンプルの集計対象は11月1日から11月30日です。</p>
+              <div class="condition"><span><small>集計単位</small><strong>チーム別</strong></span><button type="button" class="tag" data-dialog="table">注文テーブルの定義 ↗</button></div>
+              <div class="condition"><span><small>売上の範囲</small><strong id="returns-label">返品済みの注文を除外</strong></span><button type="button" class="tag" data-dialog="source">売上の定義 ↗</button></div>
+              <button class="button" type="button" id="adjust-result">返品の扱いを変更</button>
+            </section>
+            <section class="surface code-surface">
+              <div class="surface-head"><h2>生成SQL</h2><button type="button" class="button" id="copy-sql">SQLをコピー</button></div>
+              <pre id="generated-sql">SELECT
+  team,
+  SUM(amount) AS sales
+FROM orders
+WHERE order_date &gt;= DATE '2026-11-01'
+  AND order_date &lt; DATE '2026-12-01'
+  AND refunded = FALSE
+GROUP BY team;</pre>
+              <p class="helper">実行は利用中のSQL環境で行えます。</p>
+              <p id="copy-status" class="status" aria-live="polite"></p>
+            </section>
+          </div>
+        </section>
+
+        <section id="review" class="concept" aria-labelledby="review-title" hidden>
+          <header class="page-title"><h1 id="review-title">定義のレビュー</h1><p>対話で得た集計ルールを、チームで再利用する候補として確認します。</p></header>
+          <div class="two-col">
+            <section class="surface">
+              <div class="surface-head"><h2>売上の定義</h2><span id="review-status" class="tag">承認待ち</span></div>
+              <div class="definition current"><small>現在の定義</small><p>注文金額の合計をチーム別に集計。</p></div>
+              <div class="definition proposed"><small>提案されている追記</small><p>返品済みの注文は売上の集計対象から除く。</p></div>
+              <p class="helper">採用した定義は、このプロジェクトの今後のSQL生成に使われます。</p>
+              <div class="actions"><button id="approve" type="button" class="button primary">定義を採用する</button><button id="reject" type="button" class="button">見送る</button></div>
+            </section>
+            <aside class="surface guide">
+              <h2>候補が出た会話</h2>
+              <p class="quote">先月の売上をチーム別に見たい</p>
+              <p class="quote">返品済みの注文も含めますか？</p>
+              <p class="quote answer">返品済みの注文は除いてください。</p>
+              <a class="text-link" href="#result">SQL結果を見る →</a>
+            </aside>
+          </div>
+        </section>
+
+        <section id="theme" class="concept" aria-labelledby="theme-title" hidden>
+          <header class="page-title"><h1 id="theme-title">表示設定</h1><p>作業画面の見え方を選べます。</p></header>
+          <div class="two-col theme-grid">
+            <section class="surface">
+              <div class="setting-row">
+                <div><h2>配色</h2><p>はじめはライト表示。</p></div>
+                <div class="choices segmented" aria-label="配色">
+                  <button type="button" class="choice" data-theme-choice="light" aria-pressed="true">ライト</button>
+                  <button type="button" class="choice" data-theme-choice="dark" aria-pressed="false">ダーク</button>
+                  <button type="button" class="choice" data-theme-choice="system" aria-pressed="false">端末に合わせる</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div><h2>サイドバー</h2><p>作業に合わせて表示を切り替えます。</p></div>
+                <div class="choices segmented" aria-label="サイドバー">
+                  <button type="button" class="choice" data-sidebar-choice="shown" aria-pressed="true">表示</button>
+                  <button type="button" class="choice" data-sidebar-choice="hidden" aria-pressed="false">非表示</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div><h2>ナビゲーションのアイコン</h2><p>メニュー名の横に表示します。</p></div>
+                <button type="button" id="icon-toggle" class="choice" aria-pressed="true">アイコンを表示</button>
+              </div>
+            </section>
+            <aside class="surface typography">
+              <h2>タイポグラフィ案</h2>
+              <p class="type-sample"><strong>売上のSQL</strong><small>見出し 28px / 600</small></p>
+              <p class="type-sample">今月の売上をチーム別に見たい<small>本文 14px / 400</small></p>
+              <p class="type-sample"><code>SELECT team, SUM(amount)</code><small>SQL 13px / 等幅</small></p>
+              <p class="helper">英数字はInterを優先。日本語はOS標準の読みやすいサンセリフ。</p>
+            </aside>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <dialog id="detail-dialog" aria-labelledby="dialog-title">
+    <div class="surface-head"><h2 id="dialog-title"></h2><form method="dialog"><button class="button" aria-label="閉じる">×</button></form></div>
+    <p id="dialog-body"></p>
+  </dialog>
+</body>
+</html>
